@@ -1,5 +1,6 @@
 package com.example.ratocalculator.feature.calculator
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.colorResource
@@ -74,7 +77,6 @@ fun CalculatorScreen(
     val historyItems by calculatorViewModel.historyList.collectAsState()
     val decimalPlaces by settingsViewModel.decimalPlaces.collectAsState(initial = 2)
     val removeTrailingZero by settingsViewModel.removeTrailingZero.collectAsState(initial = true)
-
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -100,6 +102,7 @@ fun CalculatorScreen(
             uiState = uiState,
             decimalPlaces = decimalPlaces,
             removeTrailingZero = removeTrailingZero,
+            isLandscapeRequested = isLandscapeRequested,
             onButtonClick = { label ->
                 calculatorViewModel.onButtonClick(
                     label,
@@ -109,6 +112,9 @@ fun CalculatorScreen(
             },
             onHistoryClick = {
                 scope.launch { drawerState.open() }
+            },
+            onRotateButtonClick = {
+                isLandscapeRequested = !isLandscapeRequested
             }
         )
     }
@@ -122,19 +128,20 @@ fun CalculatorContent(
     uiState: CalculatorState,
     decimalPlaces: Int,
     removeTrailingZero: Boolean,
+    isLandscapeRequested: Boolean,
     onButtonClick: (String) -> Unit,
+    onRotateButtonClick: () -> Unit,
     onHistoryClick: () -> Unit
 ) {
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
-
     val screenWidth = with(density) { windowInfo.containerSize.width.toDp().value }
     val screenHeight = with(density) { windowInfo.containerSize.height.toDp().value }
-
     val inputFontSize = (screenWidth * 0.080f).sp
     val resultFontSize = (screenWidth * 0.14f).sp
-
     val verticalPadding = if (screenHeight < 650) 12.dp else 20.dp
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     // Column for Layout all on display
     Column(
@@ -156,6 +163,18 @@ fun CalculatorContent(
                 Icon(
                     imageVector = Icons.Default.History,
                     contentDescription = stringResource(R.string.history),
+                )
+            }
+
+            IconButton(onClick = onRotateButtonClick) {
+                Icon(
+                    imageVector = Icons.Default.ScreenRotation,
+                    contentDescription = "Rotate Screen",
+                    tint = if (isLandscapeRequested) {
+                        MaterialTheme.colorScheme.primary // เปลี่ยนสีไฮไลต์เมื่ออยู่ในโหมดแนวนอน
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
             }
 
@@ -342,8 +361,10 @@ fun RatoCalculatorAppPreview() {
             uiState = CalculatorState(input = "10+5", result = "15"),
             decimalPlaces = 2,
             removeTrailingZero = true,
+            isLandscapeRequested = false,
             onButtonClick = {},
-            onHistoryClick = {}
+            onHistoryClick = {},
+            onRotateButtonClick = {}
         )
     }
 }
