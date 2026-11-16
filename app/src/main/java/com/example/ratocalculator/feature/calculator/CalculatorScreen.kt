@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,13 +78,21 @@ fun CalculatorScreen(
     val historyItems by calculatorViewModel.historyList.collectAsState()
     val decimalPlaces by settingsViewModel.decimalPlaces.collectAsState(initial = 2)
     val removeTrailingZero by settingsViewModel.removeTrailingZero.collectAsState(initial = true)
+
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+
+    // History Drawer
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    androidx.compose.runtime.LaunchedEffect(isLandscape) {
+        drawerState.close()
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-
             ModalDrawerSheet(
                 modifier = Modifier.fillMaxWidth(0.75f),
                 drawerContainerColor = MaterialTheme.colorScheme.secondaryContainer
@@ -120,9 +129,6 @@ fun CalculatorScreen(
     }
 }
 
-
-
-
 @Composable
 fun CalculatorContent(
     uiState: CalculatorState,
@@ -137,51 +143,62 @@ fun CalculatorContent(
     val density = LocalDensity.current
     val screenWidth = with(density) { windowInfo.containerSize.width.toDp().value }
     val screenHeight = with(density) { windowInfo.containerSize.height.toDp().value }
-    val inputFontSize = (screenWidth * 0.080f).sp
-    val resultFontSize = (screenWidth * 0.14f).sp
-    val verticalPadding = if (screenHeight < 650) 12.dp else 20.dp
+
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    // Column for Layout all on display
+    val inputFontSize = (if (isLandscape) screenWidth * 0.035f else screenWidth * 0.080f).sp
+    val resultFontSize = (if (isLandscape) screenWidth * 0.06f else screenWidth * 0.14f).sp
+
+    val buttons = listOf(
+        listOf("C", "+/-", "( )", "DEL"),
+        listOf("7", "8", "9", "÷"),
+        listOf("4", "5", "6", "×"),
+        listOf("1", "2", "3", "-"),
+        listOf("0", ".", "=", "+")
+    )
+
+    // Column หลักของหน้าจอ
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
             .padding(16.dp)
     ) {
-
-        //  [TOP ROW]  History + Report FIX  TZ
+        // [TOP ROW] History + Rotate + FIX / TZ Status
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onHistoryClick) {
-                Icon(
-                    imageVector = Icons.Default.History,
-                    contentDescription = stringResource(R.string.history),
-                )
-            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                IconButton(onClick = onHistoryClick) {
+                    Icon(
+                        imageVector = Icons.Default.History,
+                        contentDescription = stringResource(R.string.history),
+                    )
+                }
 
-            IconButton(onClick = onRotateButtonClick) {
-                Icon(
-                    imageVector = Icons.Default.ScreenRotation,
-                    contentDescription = "Rotate Screen",
-                    tint = if (isLandscapeRequested) {
-                        MaterialTheme.colorScheme.primary // เปลี่ยนสีไฮไลต์เมื่ออยู่ในโหมดแนวนอน
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
+                IconButton(onClick = onRotateButtonClick) {
+                    Icon(
+                        imageVector = Icons.Default.ScreenRotation,
+                        contentDescription = "Rotate Screen",
+                        tint = if (isLandscapeRequested) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Box for report decimalPlaces
                 Box(
                     modifier = Modifier
                         .border(1.dp, Color(0xFFDEFF9A), RoundedCornerShape(6.dp))
@@ -197,7 +214,6 @@ fun CalculatorContent(
                     )
                 }
 
-                // Box for report removeTrailingZero
                 Box(
                     modifier = Modifier
                         .border(
@@ -219,72 +235,134 @@ fun CalculatorContent(
             }
         }
 
-        // 2️ [DISPLAY BLOCK]
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .background(Color.Gray , RoundedCornerShape(16.dp))
-                .padding(horizontal = 24.dp, vertical = verticalPadding),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Text(
-                text = uiState.input.ifEmpty { " " },
-                fontSize = inputFontSize,
-                color = Color.Black,
-                textAlign = TextAlign.End,
-                maxLines = 1,
+        //  Landscape and Portrait
+        if (isLandscape) {
+            // LAYOUT Landscape
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-            )
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = uiState.result.ifEmpty { " " },
-                fontSize = resultFontSize,
-                color = Color.Black,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-            )
-        }
-
-        Spacer(modifier = Modifier.height(if (screenHeight < 650) 8.dp else 16.dp))
-
-        // 3️ [KEYBOARD GRID]
-        val buttons = listOf(
-            listOf("C", "+/-", "( )", "DEL"),
-            listOf("7", "8", "9", "÷"),
-            listOf("4", "5", "6", "×"),
-            listOf("1", "2", "3", "-"),
-            listOf("0", ".", "=", "+")
-        )
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            buttons.forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .fillMaxSize()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Display + Scientific
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    row.forEach { label ->
-                        CalculatorButton(
-                            label = label,
+                    CalculatorDisplay(
+                        uiState = uiState,
+                        inputFontSize = inputFontSize,
+                        resultFontSize = resultFontSize,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    )
+                }
+
+                // Keypad
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    buttons.forEach { row ->
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f),
-                            onClick = { onButtonClick(label) }
-                        )
+                                .fillMaxWidth()
+                                .weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            row.forEach { label ->
+                                CalculatorButton(
+                                    label = label,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
+                                    onClick = { onButtonClick(label) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // LAYOUT
+            CalculatorDisplay(
+                uiState = uiState,
+                inputFontSize = inputFontSize,
+                resultFontSize = resultFontSize,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                buttons.forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        row.forEach { label ->
+                            CalculatorButton(
+                                label = label,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f),
+                                onClick = { onButtonClick(label) }
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun CalculatorDisplay(
+    uiState: CalculatorState,
+    inputFontSize: androidx.compose.ui.unit.TextUnit,
+    resultFontSize: androidx.compose.ui.unit.TextUnit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .background(Color.Gray, RoundedCornerShape(16.dp))
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = uiState.input.ifEmpty { " " },
+            fontSize = inputFontSize,
+            color = Color.Black,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = uiState.result.ifEmpty { " " },
+            fontSize = resultFontSize,
+            color = Color.Black,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+        )
     }
 }
 
@@ -316,7 +394,7 @@ fun CalculatorButton(
         } else {
             Text(
                 text = label,
-                fontSize = 24.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
         }

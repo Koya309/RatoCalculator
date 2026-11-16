@@ -7,21 +7,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,7 +28,7 @@ import com.example.ratocalculator.navigation.CalculatorNavHost
 import com.example.ratocalculator.navigation.NavigationDrawerContent
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 fun RatoCalculator() {
     val navController = rememberNavController()
@@ -68,71 +65,42 @@ fun RatoCalculator() {
             }
         }
     ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        // NavHost Main
-                        when (currentRoute) {
-                            "basic" -> Text(stringResource(R.string.basic_calculator))
-                            "settings" -> Text(stringResource(R.string.settings))
-                            "unit_converter" -> Text(stringResource(R.string.unit_converter))
-                            "physics" -> Text(stringResource(R.string.physics_calculator))
-
-                            "trailing" -> Text(stringResource(R.string.remove_trailing_zero))
-                            "decimal" -> Text(stringResource(R.string.decimal_places))
-                            "about" -> Text(stringResource(R.string.about))
-                            "sideblock" -> Text(stringResource(R.string.side_block))
-                            "advancedprefix" -> Text(stringResource(R.string.advanced_prefix))
-                            "unitdisplaymode" -> Text(stringResource(R.string.unit_display_format))
-                            "theme" -> Text(stringResource(R.string.theme))
-                            "language" -> Text(stringResource(R.string.language))
-                            "reset_default" -> Text(stringResource(R.string.reset_setting))
-
-                            else -> Text(stringResource(R.string.app_name))
-                        }
-                    },
-                    navigationIcon = {
-                        // Icon Nav for Back
-                        if (isSubScreen) {
-                            IconButton(onClick = { navController.popBackStack() }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.back)
-                                )
-                            }
-                        } else {
-                            // Menu
-                            IconButton(
-                                onClick = {
-                                    scope.launch {
-                                        if (drawerState.isClosed) drawerState.open()
-                                        else drawerState.close()
-                                    }
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Menu,
-                                    contentDescription = stringResource(R.string.menu)
-                                )
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        titleContentColor = MaterialTheme.colorScheme.primary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.primary
-                    )
-                )
-            }
-        ) { innerPadding ->
-            Box(
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            CalculatorNavHost(
+                navController = navController,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding) // innerPadding in NavHost Hide TopAppBar
+                    .then(
+                        if (isSubScreen) {
+                            Modifier.padding(top = 80.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
+                        } else {
+                            Modifier.fillMaxSize()
+                        }
+                    )
+            )
+
+            SmallFloatingActionButton(
+                onClick = {
+                    if (isSubScreen) {
+                        navController.popBackStack()
+                    } else {
+                        scope.launch {
+                            if (drawerState.isClosed) drawerState.open()
+                            else drawerState.close()
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 16.dp, start = 16.dp), // ปรับระยะห่างจากขอบบน
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary
             ) {
-                CalculatorNavHost(
-                    navController = navController,
-                    modifier = Modifier.fillMaxSize()
+                Icon(
+                    imageVector = if (isSubScreen) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
+                    contentDescription = if (isSubScreen) stringResource(R.string.back) else stringResource(R.string.menu)
                 )
             }
         }
