@@ -124,7 +124,7 @@ fun CalculatorScreen(
             },
             onRotateButtonClick = {
                 isLandscapeRequested = !isLandscapeRequested
-            }
+            },
         )
     }
 }
@@ -142,7 +142,6 @@ fun CalculatorContent(
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
     val screenWidth = with(density) { windowInfo.containerSize.width.toDp().value }
-    val screenHeight = with(density) { windowInfo.containerSize.height.toDp().value }
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -169,7 +168,7 @@ fun CalculatorContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(start = 50.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -235,49 +234,55 @@ fun CalculatorContent(
             }
         }
 
-        //  Landscape and Portrait
+        // Landscape and Portrait
         if (isLandscape) {
             // LAYOUT Landscape
+            CalculatorDisplay(
+                uiState = uiState,
+                inputFontSize = inputFontSize,
+                resultFontSize = resultFontSize,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(0.35f) // show 35%
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Sci and Normal
             Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxWidth()
+                    .weight(0.65f), // button 65%
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Display + Scientific
-                Column(
+                // for ScientificKeypad / Sliding Wing
+                Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    contentAlignment = Alignment.Center
                 ) {
-                    CalculatorDisplay(
-                        uiState = uiState,
-                        inputFontSize = inputFontSize,
-                        resultFontSize = resultFontSize,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    )
+                    // refuter ScientificKeypad(...)
                 }
 
-                // Keypad
+                // Left normal Keypad
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp) // down free size button
                 ) {
                     buttons.forEach { row ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp) // down free size button
                         ) {
                             row.forEach { label ->
                                 CalculatorButton(
                                     label = label,
+                                    isLandscape = true, // Auto size button
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight(),
@@ -288,6 +293,7 @@ fun CalculatorContent(
                     }
                 }
             }
+
         } else {
             // LAYOUT
             CalculatorDisplay(
@@ -336,7 +342,7 @@ fun CalculatorDisplay(
     Column(
         modifier = modifier
             .background(Color.Gray, RoundedCornerShape(16.dp))
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp), // ลด padding แนวตั้งให้พอดีกับกล่องที่เตี้ยลง
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Center
     ) {
@@ -350,7 +356,7 @@ fun CalculatorDisplay(
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = uiState.result.ifEmpty { " " },
@@ -370,6 +376,7 @@ fun CalculatorDisplay(
 fun CalculatorButton(
     label: String,
     modifier: Modifier = Modifier,
+    isLandscape: Boolean = false, // 🟢 เพิ่มพารามิเตอร์เช็กแนวนอน (ค่าเริ่มต้น false ไม่กระทบของเดิม)
     onClick: () -> Unit
 ) {
     Button(
@@ -389,12 +396,12 @@ fun CalculatorButton(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Backspace,
                 contentDescription = "Backspace",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(if (isLandscape) 18.dp else 24.dp) // ย่อขนาดไอคอนตอนแนวนอน
             )
         } else {
             Text(
                 text = label,
-                fontSize = 22.sp,
+                fontSize = if (isLandscape) 16.sp else 22.sp, // ย่อขนาดตัวเลขบนปุ่มตอนแนวนอน
                 fontWeight = FontWeight.Bold
             )
         }

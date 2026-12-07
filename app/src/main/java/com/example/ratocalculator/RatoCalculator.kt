@@ -72,13 +72,7 @@ fun RatoCalculator() {
                 navController = navController,
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(
-                        if (isSubScreen) {
-                            Modifier.padding(top = 80.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        } else {
-                            Modifier.fillMaxSize()
-                        }
-                    )
+                    .padding(top = if (isSubScreen) 64.dp else 0.dp)
             )
 
             SmallFloatingActionButton(
@@ -94,7 +88,7 @@ fun RatoCalculator() {
                 },
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(top = 16.dp, start = 16.dp), // ปรับระยะห่างจากขอบบน
+                    .padding(start = 16.dp, top = 12.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.primary
             ) {

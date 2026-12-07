@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.ratocalculator.R
 import com.example.ratocalculator.core.toSuperscript
@@ -80,7 +81,9 @@ fun UnitConverterScreen(
                     Modifier.tabIndicatorOffset(state.category.ordinal)
                 )
             },
-            divider = { HorizontalDivider() }
+            divider = { HorizontalDivider() },
+            modifier = Modifier
+                .padding(start = 68.dp, top = 5.dp, bottom = 12.dp)
         ) {
             tabs.forEach { category ->
                 Tab(
