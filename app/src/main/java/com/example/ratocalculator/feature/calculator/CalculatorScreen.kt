@@ -263,6 +263,10 @@ fun CalculatorContent(
                     contentAlignment = Alignment.Center
                 ) {
                     // refuter ScientificKeypad(...)
+                    ScientificKeypad(
+                        onButtonClick = onButtonClick,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
 
                 // Left normal Keypad
@@ -293,6 +297,7 @@ fun CalculatorContent(
                     }
                 }
             }
+
 
         } else {
             // LAYOUT
