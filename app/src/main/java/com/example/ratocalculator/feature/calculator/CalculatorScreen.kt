@@ -78,6 +78,7 @@ fun CalculatorScreen(
     val historyItems by calculatorViewModel.historyList.collectAsState()
     val decimalPlaces by settingsViewModel.decimalPlaces.collectAsState(initial = 2)
     val removeTrailingZero by settingsViewModel.removeTrailingZero.collectAsState(initial = true)
+    val isDegrees by settingsViewModel.isDegrees.collectAsState(initial = true)
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -111,6 +112,7 @@ fun CalculatorScreen(
             uiState = uiState,
             decimalPlaces = decimalPlaces,
             removeTrailingZero = removeTrailingZero,
+            isDegrees = isDegrees,
             isLandscapeRequested = isLandscapeRequested,
             onButtonClick = { label ->
                 calculatorViewModel.onButtonClick(
@@ -134,6 +136,7 @@ fun CalculatorContent(
     uiState: CalculatorState,
     decimalPlaces: Int,
     removeTrailingZero: Boolean,
+    isDegrees: Boolean,
     isLandscapeRequested: Boolean,
     onButtonClick: (String) -> Unit,
     onRotateButtonClick: () -> Unit,
@@ -198,6 +201,21 @@ fun CalculatorContent(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .border(1.dp, Color(0xFFDEFF9A), RoundedCornerShape(6.dp))
+                        .background(Color(0xFF1A241F))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (isDegrees) "DEG" else "RAD",
+                        color = Color(0xFFDEFF9A),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
                 Box(
                     modifier = Modifier
                         .border(1.dp, Color(0xFFDEFF9A), RoundedCornerShape(6.dp))
@@ -451,6 +469,7 @@ fun RatoCalculatorAppPreview() {
             uiState = CalculatorState(input = "10+5", result = "15"),
             decimalPlaces = 2,
             removeTrailingZero = true,
+            isDegrees = true,
             isLandscapeRequested = false,
             onButtonClick = {},
             onHistoryClick = {},

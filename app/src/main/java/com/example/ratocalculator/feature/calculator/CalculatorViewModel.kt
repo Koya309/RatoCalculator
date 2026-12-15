@@ -1,6 +1,7 @@
 package com.example.ratocalculator.feature.calculator
 
 
+import androidx.compose.runtime.currentComposer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -243,7 +244,7 @@ class CalculatorViewModel @Inject constructor(
 
         if (lastPart.isEmpty()) return
 
-        // 🚩 หัวใจสำคัญ: สลับเครื่องหมาย (Toggle)
+        // Toggle
         val updatedLastPart = if (lastPart.startsWith("-")) {
             lastPart.removePrefix("-")
         } else {
@@ -260,4 +261,21 @@ class CalculatorViewModel @Inject constructor(
             input = savedStateHandle["lastInput"] ?: ""
         )
     }
+
+    fun toggleAngleMode() {
+        _uiState.update { currentState ->
+            currentState.copy(isDegrees = !currentState.isDegrees)
+        }
+    }
+
+    // ตัวช่วยแปลงค่ามุมก่อนคำนวณ sin / cos / tan
+    fun toCalcAngle(angle: Double, isDegrees: Boolean): Double {
+        return if (isDegrees) Math.toRadians(angle) else angle
+    }
+
+    // ตัวช่วยแปลงผลลัพธ์กลับจากเรเดียนเมื่อคำนวณฟังก์ชันผกผัน (เช่น asin, acos, atan)
+    fun fromCalcAngle(radians: Double, isDegrees: Boolean): Double {
+        return if (isDegrees) Math.toDegrees(radians) else radians
+    }
+
 }

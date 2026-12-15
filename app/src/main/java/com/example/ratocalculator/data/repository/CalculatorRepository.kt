@@ -20,6 +20,7 @@ class CalculatorRepository @Inject constructor(
 ){
     private val DECIMAL_PLACES_KEY = intPreferencesKey("decimal_places")
     private val TRAILING_ZERO_KEY = booleanPreferencesKey("remove_trailing_zero")
+    private val IS_DEGREES_KEY = booleanPreferencesKey("is_Degrees")
 
     // Export as a plain, raw flow (no stateIn required).
     val decimalPlaces: Flow<Int> = context.calculatorDataStore.data
@@ -27,6 +28,8 @@ class CalculatorRepository @Inject constructor(
 
     val removeTrailingZero: Flow<Boolean> = context.calculatorDataStore.data
         .map { preferences -> preferences[TRAILING_ZERO_KEY] ?: true }
+    val isDegrees: Flow<Boolean> = context.calculatorDataStore.data
+        .map { preferences -> preferences[IS_DEGREES_KEY] ?: true }
 
     // The function saves values (change it to a suspend function so that the ViewModel side can call it in the routine).
     suspend fun saveDecimalPlaces(value: Int) {
@@ -35,5 +38,9 @@ class CalculatorRepository @Inject constructor(
 
     suspend fun saveRemoveTrailingZero(value: Boolean) {
         context.calculatorDataStore.edit { preferences -> preferences[TRAILING_ZERO_KEY] = value }
+    }
+
+    suspend fun saveisDegrees(value: Boolean){
+        context.calculatorDataStore.edit { preferences -> preferences[IS_DEGREES_KEY] = value }
     }
 }

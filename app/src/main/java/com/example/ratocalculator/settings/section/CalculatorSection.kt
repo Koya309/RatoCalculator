@@ -31,8 +31,10 @@ import com.example.ratocalculator.core.theme.RatoCalculatorTheme
 fun BasicCalculatorSection(
     removeTrailingZero: Boolean,
     decimalPlaces: Int,
+    isDegrees: Boolean,
     onNavigateToTrailing: () -> Unit,
     onNavigateToDecimal: () -> Unit,
+    onNavigateToisDegrees: () -> Unit,
 ){
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -91,6 +93,26 @@ fun BasicCalculatorSection(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = "$decimalPlaces", style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable{ onNavigateToisDegrees() }
+                    .padding(horizontal = 25.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Column{
+                    Text(
+                        text = ("Angle Degrees"),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (isDegrees) "DEG" else "RAD",
+                        color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -175,6 +197,33 @@ fun DecimalPlacesScreen(
     }
 }
 
+@Composable
+fun isDegreesScreen(
+    isDegrees: Boolean,
+    onToggleisDegrees: (Boolean) -> Unit
+){
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // On/off switch control unit
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = if (isDegrees) "DEG" else "RAD",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Switch(checked = isDegrees, onCheckedChange = onToggleisDegrees)
+        }
+    }
+}
+
 
 @Composable
 fun TextRow(offStr: String, onStr: String) {
@@ -192,8 +241,10 @@ fun RatoCalculatorAppPreview() {
         BasicCalculatorSection(
             removeTrailingZero = true,
             decimalPlaces = 2,
+            isDegrees = true,
             onNavigateToTrailing = {},
-            onNavigateToDecimal = {}
+            onNavigateToDecimal = {},
+            onNavigateToisDegrees = {}
         )
     }
 }

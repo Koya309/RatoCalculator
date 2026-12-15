@@ -30,6 +30,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     onNavigateToTrailing: () -> Unit,
     onNavigateToDecimal: () -> Unit,
+    onNavigateToisDegrees: () -> Unit,
     onNavigateToAbout: () -> Unit,
     onNavigateToSideBlock: () -> Unit,
     onNavigateToAdvancedPrefix: () -> Unit,
@@ -41,6 +42,7 @@ fun SettingsScreen(
 ) {
     val decimalPlaces by viewModel.decimalPlaces.collectAsState(initial = 2)
     val removeTrailingZero by viewModel.removeTrailingZero.collectAsState(initial = true)
+    val isDegrees by viewModel.isDegrees.collectAsState(initial = true)
     val sideBlock by viewModel.sideBlock.collectAsState(initial = true)
     val AdvancedPrefix by viewModel.AdvancedPrefix.collectAsState(initial = true)
     val unitDisplayMode by viewModel.unitDisplayMode.collectAsState(initial = UnitDisplayMode.FULL_NAME)
@@ -70,8 +72,10 @@ fun SettingsScreen(
                 BasicCalculatorSection(
                     removeTrailingZero = removeTrailingZero,
                     decimalPlaces = decimalPlaces,
+                    isDegrees = isDegrees,
                     onNavigateToTrailing = onNavigateToTrailing,
                     onNavigateToDecimal = onNavigateToDecimal,
+                    onNavigateToisDegrees = onNavigateToisDegrees
                 )
             }
 

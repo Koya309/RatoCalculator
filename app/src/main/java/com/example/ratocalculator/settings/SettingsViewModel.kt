@@ -109,6 +109,13 @@ class SettingsViewModel @Inject constructor(
             initialValue = true
         )
 
+    val isDegrees: StateFlow<Boolean> = calculatorRepo.isDegrees
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true
+        )
+
     fun updateDecimalPlaces(value: Int) {
         viewModelScope.launch {
             calculatorRepo.saveDecimalPlaces(value)
@@ -118,6 +125,12 @@ class SettingsViewModel @Inject constructor(
     fun updateRemoveTrailingZero(value: Boolean) {
         viewModelScope.launch {
             calculatorRepo.saveRemoveTrailingZero(value)
+        }
+    }
+
+    fun updateisDegrees(value: Boolean){
+        viewModelScope.launch {
+            calculatorRepo.saveisDegrees(value)
         }
     }
 

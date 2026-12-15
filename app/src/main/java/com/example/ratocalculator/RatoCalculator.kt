@@ -41,6 +41,7 @@ fun RatoCalculator() {
     val subScreens = listOf(
         "trailing",
         "decimal",
+        "isDegrees",
         "about",
         "sideblock",
         "advancedprefix",

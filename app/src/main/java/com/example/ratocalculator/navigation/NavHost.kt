@@ -25,6 +25,7 @@ import com.example.ratocalculator.settings.section.SideBlockScreen
 import com.example.ratocalculator.settings.section.ThemeScreen
 import com.example.ratocalculator.settings.section.TrailingZeroDetailScreen
 import com.example.ratocalculator.settings.section.UnitDisplayModeScreen
+import com.example.ratocalculator.settings.section.isDegreesScreen
 
 @Composable
 fun CalculatorNavHost(
@@ -53,7 +54,8 @@ fun CalculatorNavHost(
                 onNavigateToUnitDisplayMode = {navController.navigate("unitdisplaymode")},
                 onNavigateToTheme = {navController.navigate("theme")},
                 onNavigateToLanguage = {navController.navigate("language")},
-                onNavigateResetToDefault = {navController.navigate("reset_default")}
+                onNavigateResetToDefault = {navController.navigate("reset_default")},
+                onNavigateToisDegrees = { navController.navigate("isDegrees") },
             )
         }
 
@@ -76,6 +78,17 @@ fun CalculatorNavHost(
             DecimalPlacesScreen(
                 decimalPlaces = decimalPlaces,
                 onDecimalChange = { viewModel.updateDecimalPlaces(it) }
+            )
+        }
+
+        //onToggleisDegrees
+        composable("isDegrees") {
+            val viewModel: SettingsViewModel = hiltViewModel()
+            val isDegrees by viewModel.isDegrees.collectAsState(initial = true)
+
+            isDegreesScreen(
+                isDegrees = isDegrees,
+                onToggleisDegrees = { viewModel.updateisDegrees(it) }
             )
         }
 
