@@ -116,27 +116,27 @@ class CalculatorViewModel @Inject constructor(
             }
 
             "sin", "cos", "tan" -> {
-                appendFunctionWithParen(label, decimalPlaces, removeTrailingZero)
+                appendFunctionWithParen(label)
             }
 
             "√" -> {
-                appendFunctionWithParen("sqrt", decimalPlaces, removeTrailingZero)
+                appendFunctionWithParen("sqrt")
             }
 
             "x²" -> {
-                appendPostfix("^2", decimalPlaces, removeTrailingZero)
+                appendPostfix("^2")
             }
 
             "x³" -> {
-                appendPostfix("^3", decimalPlaces, removeTrailingZero)
+                appendPostfix("^3")
             }
 
             "xʸ" -> {
-                appendPostfix("^", decimalPlaces, removeTrailingZero)
+                appendPostfix("^")
             }
 
             "x⁻¹" -> {
-                appendPostfix("^(-1)", decimalPlaces, removeTrailingZero)
+                appendPostfix("^(-1)")
             }
 
         else -> {
@@ -149,9 +149,9 @@ class CalculatorViewModel @Inject constructor(
         }
     }
 
-    fun clearHistory(){
+    fun clearHistory() {
         viewModelScope.launch {
-            historyDao.clearAll()
+            calculatorRepository.clearHistory()
         }
     }
 
@@ -347,15 +347,13 @@ class CalculatorViewModel @Inject constructor(
         return if (isDegrees) Math.toRadians(angle) else angle
     }
 
-    // asin, acos, atan
-    fun fromCalcAngle(radians: Double, isDegrees: Boolean): Double {
-        return if (isDegrees) Math.toDegrees(radians) else radians
-    }
+    // a-sin, a-cos, a-tan
+    // fun fromCalcAngle(radians: Double, isDegrees: Boolean): Double {
+    //    return if (isDegrees) Math.toDegrees(radians) else radians
+    //}
 
     private fun appendFunctionWithParen(
-        fnName: String,
-        decimalPlaces: Int,
-        removeTrailingZero: Boolean
+        fnName: String
     ) {
         val currentInput = _inputState.value.input
         val lastChar = currentInput.lastOrNull()
@@ -367,9 +365,7 @@ class CalculatorViewModel @Inject constructor(
     }
 
     private fun appendPostfix(
-        postfix: String,
-        decimalPlaces: Int,
-        removeTrailingZero: Boolean
+        postfix: String
     ) {
         val currentInput = _inputState.value.input
         if (currentInput.isEmpty()) return

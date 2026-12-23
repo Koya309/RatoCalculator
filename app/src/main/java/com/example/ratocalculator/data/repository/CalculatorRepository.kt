@@ -1,10 +1,13 @@
 package com.example.ratocalculator.data.repository
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.ratocalculator.core.database.HistoryDao
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,6 +18,8 @@ private val Context.calculatorDataStore by preferencesDataStore(name = "calculat
 
 @Singleton
 class CalculatorRepository @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+    private val historyDao: HistoryDao,
     @ApplicationContext private val context: Context
 // Hilt immediately plugged the data storage device directly into the system.
 ){
@@ -43,4 +48,9 @@ class CalculatorRepository @Inject constructor(
     suspend fun saveisDegrees(value: Boolean){
         context.calculatorDataStore.edit { preferences -> preferences[IS_DEGREES_KEY] = value }
     }
+
+    suspend fun clearHistory(){
+        historyDao.clearAll()
+    }
+
 }

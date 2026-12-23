@@ -24,8 +24,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
@@ -36,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -103,6 +106,9 @@ fun CalculatorScreen(
                     onItemClick = { item ->
                         calculatorViewModel.onHistoryItemClick(item)
                         scope.launch { drawerState.close() }
+                    },
+                    onClearHistory = {
+                        calculatorViewModel.clearHistory()
                     }
                 )
             }
@@ -449,15 +455,62 @@ fun HistoryRow(item: HistoryEntity, onClick: () -> Unit) {
 @Composable
 fun HistorySection(
     historyItems: List<HistoryEntity>,
-    onItemClick: (HistoryEntity) -> Unit
+    onItemClick: (HistoryEntity) -> Unit,
+    onClearHistory: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
-        Text("History", fontSize = 24.sp, color = Color.White)
+    var showClearDialog by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("History", fontSize = 24.sp, color = Color.White)
+            IconButton(
+                onClick = { showClearDialog = true },
+                enabled = historyItems.isNotEmpty()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DeleteSweep,
+                    contentDescription = "Clear history",
+                    tint = if (historyItems.isNotEmpty()) Color.White else Color.Gray
+                )
+            }
+        }
+
         LazyColumn {
-            items(historyItems) { item ->
+            items(historyItems, key = { it.id }) { item ->
                 HistoryRow(item = item, onClick = { onItemClick(item) })
             }
         }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Clear all history?") },
+            text = { Text("All items will be deleted and cannot be recovered.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                        onClearHistory()
+                    }
+                ) {
+                    Text("Clean")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("NO")
+                }
+            }
+        )
     }
 }
 
